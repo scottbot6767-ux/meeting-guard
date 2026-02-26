@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Meeting Guard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 280px;
+      background: #111;
+      color: #e0e0e0;
+      font-family: 'Arial', sans-serif;
+      font-size: 12px;
+    }
+
+    .header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid #222;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: #E8271B;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo svg {
+      width: 16px;
+      height: 16px;
+      color: #fff;
+      stroke: currentColor;
+    }
+
+    .header-text h1 {
+      font-family: 'Arial Black', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #fff;
+    }
+
+    .header-text p {
+      font-size: 10px;
+      color: #555;
+      margin-top: 1px;
+    }
+
+    .platform-badge {
+      margin: 10px 16px 4px;
+      padding: 6px 10px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .platform-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #444;
+      flex-shrink: 0;
+    }
+
+    .platform-dot.active { background: #22c55e; }
+
+    .platform-name {
+      font-size: 11px;
+      color: #888;
+    }
+
+    .platform-name span {
+      color: #ccc;
+      font-weight: 600;
+    }
+
+    .section-label {
+      padding: 10px 16px 5px;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #444;
+    }
+
+    .alert-list { padding: 0 12px 12px; }
+
+    .alert-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      border-radius: 4px;
+      transition: background 0.1s;
+      cursor: pointer;
+    }
+
+    .alert-row:hover { background: #1a1a1a; }
+
+    .alert-sev {
+      width: 4px;
+      align-self: stretch;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .sev-critical { background: #E8271B; }
+    .sev-warning  { background: #E87B1B; }
+    .sev-info     { background: #1B6FE8; }
+
+    .alert-label {
+      flex: 1;
+      font-size: 11px;
+      color: #ccc;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .alert-sub {
+      font-size: 10px;
+      color: #555;
+      font-weight: 400;
+    }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 30px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #2a2a2a;
+      border-radius: 17px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle input:checked + .toggle-track { background: #E8271B; }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #888;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .toggle input:checked + .toggle-track::after {
+      transform: translateX(13px);
+      background: #fff;
+    }
+
+    .footer {
+      border-top: 1px solid #1a1a1a;
+      padding: 8px 16px;
+      font-size: 9px;
+      color: #333;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round">
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>MEETING GUARD</h1>
+      <p>Unmissable meeting alerts</p>
+    </div>
+  </div>
+
+  <div class="platform-badge">
+    <div class="platform-dot" id="platformDot"></div>
+    <div class="platform-name" id="platformName">Not in a meeting</div>
+  </div>
+
+  <div class="section-label">Alert Types</div>
+
+  <div class="alert-list" id="alertList"></div>
+
+  <div class="footer">Meeting Guard v1.0 &mdash; Zoom &amp; Google Meet</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

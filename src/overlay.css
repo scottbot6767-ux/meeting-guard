@@ -1,0 +1,162 @@
+/* ── Meeting Guard Overlay ───────────────────────────────────────────────── */
+
+/* Viewport border overlay — wraps around the entire browser window */
+#mg-border-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483646;
+  border-radius: 0;
+  transition: box-shadow 0.3s ease, opacity 0.3s ease;
+  box-shadow: none;
+  opacity: 0;
+}
+
+#mg-border-overlay.mg-border-critical {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 5px #E8271B,
+    inset 0 0 0 8px rgba(232,39,27,0.2);
+  animation: mg-pulse-critical 2s ease-in-out infinite;
+}
+
+#mg-border-overlay.mg-border-warning {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 5px #E87B1B,
+    inset 0 0 0 8px rgba(232,123,27,0.2);
+  animation: mg-pulse-warning 2.5s ease-in-out infinite;
+}
+
+#mg-border-overlay.mg-border-info {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 5px #1B6FE8,
+    inset 0 0 0 8px rgba(27,111,232,0.2);
+}
+
+@keyframes mg-pulse-critical {
+  0%, 100% { box-shadow: inset 0 0 0 5px #E8271B, inset 0 0 0 8px rgba(232,39,27,0.2); }
+  50%       { box-shadow: inset 0 0 0 7px #E8271B, inset 0 0 0 14px rgba(232,39,27,0.3); }
+}
+
+@keyframes mg-pulse-warning {
+  0%, 100% { box-shadow: inset 0 0 0 5px #E87B1B, inset 0 0 0 8px rgba(232,123,27,0.15); }
+  50%       { box-shadow: inset 0 0 0 6px #E87B1B, inset 0 0 0 12px rgba(232,123,27,0.25); }
+}
+
+/* ── Banner container ────────────────────────────────────────────────────── */
+#mg-container {
+  position: fixed;
+  bottom: 80px;          /* above most meeting toolbars */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 2147483647;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100vw - 48px);
+}
+
+/* ── Individual banner ───────────────────────────────────────────────────── */
+.mg-banner {
+  pointer-events: all;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.5),
+    0 2px 8px rgba(0,0,0,0.4);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  font-family: 'Arial Black', 'Arial', sans-serif;
+  min-width: 360px;
+  max-width: 560px;
+  background: #111;
+}
+
+/* ── Left color stripe ────────────────────────────────────────────────────── */
+.mg-stripe {
+  width: 6px;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+
+.mg-critical .mg-stripe { background: #E8271B; }
+.mg-warning  .mg-stripe { background: #E87B1B; }
+.mg-info     .mg-stripe { background: #1B6FE8; }
+
+/* ── Icon ─────────────────────────────────────────────────────────────────── */
+.mg-icon {
+  padding: 14px 12px 14px 14px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.mg-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.mg-critical .mg-icon { color: #E8271B; }
+.mg-warning  .mg-icon { color: #E87B1B; }
+.mg-info     .mg-icon { color: #1B6FE8; }
+
+/* ── Text ─────────────────────────────────────────────────────────────────── */
+.mg-text {
+  flex: 1;
+  padding: 14px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mg-label {
+  font-family: 'Arial Black', 'Impact', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.mg-sublabel {
+  font-family: 'Arial', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── Dismiss button ───────────────────────────────────────────────────────── */
+.mg-dismiss {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.25);
+  font-size: 18px;
+  line-height: 1;
+  padding: 14px 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s;
+  font-family: Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-dismiss:hover {
+  color: rgba(255,255,255,0.7);
+}
+
+/* ── Transition states ────────────────────────────────────────────────────── */
+.mg-banner[style*="opacity: 0"] {
+  transform: translateY(8px);
+}

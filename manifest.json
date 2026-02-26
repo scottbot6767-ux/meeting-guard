@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Meeting Guard",
+  "version": "1.0.0",
+  "description": "Unmissable alerts for Zoom and Google Meet — muted, screen sharing, lobby waiting, and more.",
+
+  "permissions": ["storage", "tabs"],
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*",
+        "https://zoom.us/wc/*",
+        "https://zoom.us/j/*",
+        "https://app.zoom.us/wc/*"
+      ],
+      "js": ["src/platform.js", "src/alerts.js", "src/content.js"],
+      "css": ["src/overlay.css"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Meeting Guard"
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
