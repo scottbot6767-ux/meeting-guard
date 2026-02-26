@@ -7,6 +7,21 @@
  * function and a `checks` map where each value is a function → boolean.
  */
 
+/**
+ * Returns the first element matching `selector` that is actually visible
+ * (in the DOM, not hidden via display:none or zero dimensions).
+ * This prevents stale/hidden elements from triggering false alerts.
+ */
+function visibleEl(selector) {
+  const els = document.querySelectorAll(selector);
+  for (const el of els) {
+    if (el.offsetParent !== null || el.getBoundingClientRect().width > 0) {
+      return el;
+    }
+  }
+  return null;
+}
+
 const PLATFORMS = {
 
   // ── Google Meet ──────────────────────────────────────────────────────────
@@ -18,19 +33,23 @@ const PLATFORMS = {
       /**
        * MUTED
        * Meet's mic button aria-label reads what clicking WOULD do.
-       * "Turn on microphone" → currently muted.
-       * "Turn off microphone" → currently active.
-       * We also check for a muted data attribute as a fallback.
+       * "Turn on microphone"  → currently muted   (clicking will turn ON)
+       * "Turn off microphone" → currently unmuted  (clicking will turn OFF)
+       *
+       * Strategy: confirm unmuted state first (positive check).
+       * Only flag muted if the unmuted button is absent AND the muted
+       * button is visible. This kills both false positives and stale alerts.
        */
       muted() {
-        // Primary: aria-label on the mic button
-        const micBtn =
-          document.querySelector('[aria-label*="Turn on microphone" i]') ||
-          document.querySelector('[data-tooltip*="Turn on microphone" i]') ||
-          document.querySelector('[aria-label*="Unmute" i]');
-        if (micBtn) return true;
+        // If the "turn OFF" button is visible, we are definitely NOT muted
+        const activeBtn = visibleEl('[aria-label*="Turn off microphone" i]');
+        if (activeBtn) return false;
 
-        // Fallback: look for the crossed-out mic SVG indicator
+        // If the "turn ON" button is visible, we ARE muted
+        const mutedBtn = visibleEl('[aria-label*="Turn on microphone" i]');
+        if (mutedBtn) return true;
+
+        // Fallback: data attribute on mic icon (some Meet versions)
         const mutedIcon = document.querySelector('[data-is-muted="true"]');
         if (mutedIcon) return true;
 
@@ -39,13 +58,13 @@ const PLATFORMS = {
 
       /**
        * SCREEN_SHARING
-       * When presenting, a "Stop presenting" button appears.
+       * When presenting, a "Stop presenting" button appears in the toolbar.
+       * Must be visible — Meet sometimes keeps a hidden copy in the DOM.
        */
       screenSharing() {
         return !!(
-          document.querySelector('[aria-label*="Stop presenting" i]') ||
-          document.querySelector('[data-tooltip*="Stop presenting" i]') ||
-          document.querySelector('[aria-label*="stop sharing" i]')
+          visibleEl('[aria-label*="Stop presenting" i]') ||
+          visibleEl('[aria-label*="stop sharing" i]')
         );
       },
 
@@ -53,27 +72,26 @@ const PLATFORMS = {
        * LOBBY_WAITING
        * Someone is knocking — Meet shows an "Admit" button or
        * a notification chip with "wants to join".
+       * Scoped to visible elements only to avoid phantom matches.
        */
       lobbyWaiting() {
         // Admit button visible in the participant panel or notification
-        const admitBtn = document.querySelector('[aria-label*="Admit" i]');
+        const admitBtn = visibleEl('[aria-label*="Admit" i]');
         if (admitBtn) return true;
-
-        // "X people waiting" text in the UI
-        const bodyText = document.body.innerText || '';
-        if (/\bwaiting\b/i.test(bodyText) && /\badmit\b/i.test(bodyText)) return true;
 
         return false;
       },
 
       /**
-       * CAM_OFF  (bonus — future alert)
-       * "Turn on camera" → cam is off.
+       * CAM_OFF — "Turn on camera" → cam is currently off.
+       * Positive + negative check same as muted.
        */
       camOff() {
+        const activeBtn = visibleEl('[aria-label*="Turn off camera" i]');
+        if (activeBtn) return false;
         return !!(
-          document.querySelector('[aria-label*="Turn on camera" i]') ||
-          document.querySelector('[data-tooltip*="Turn on camera" i]')
+          visibleEl('[aria-label*="Turn on camera" i]') ||
+          visibleEl('[data-tooltip*="Turn on camera" i]')
         );
       },
     },
@@ -90,58 +108,55 @@ const PLATFORMS = {
       /**
        * MUTED
        * Zoom web client uses aria-label on the audio button.
-       * "unmute my audio" → muted. "mute my audio" → active.
+       * "Mute" label → currently unmuted (clicking will mute).
+       * "Unmute" label → currently muted (clicking will unmute).
+       * Same positive/negative check as Meet to kill stale matches.
        */
       muted() {
-        // Zoom web client (wc) controls
-        const audioBtn =
-          document.querySelector('[aria-label*="unmute my audio" i]') ||
-          document.querySelector('button[aria-label*="unmute" i]') ||
-          document.querySelector('.join-audio-by-voip__mute-icon') || // legacy class
-          document.querySelector('[class*="AudioMuted"]');
+        // If a visible "Mute" button exists, we are NOT muted
+        const activeBtn =
+          visibleEl('[aria-label="Mute"]') ||
+          visibleEl('[aria-label*="mute my audio" i]');
+        if (activeBtn) return false;
 
-        if (audioBtn) return true;
+        // Visible "Unmute" button → we ARE muted
+        const mutedBtn =
+          visibleEl('[aria-label="Unmute"]') ||
+          visibleEl('[aria-label*="unmute my audio" i]') ||
+          visibleEl('[title*="unmute" i]');
+        if (mutedBtn) return true;
 
-        // Check title attribute fallback
-        const titledBtn = document.querySelector('[title*="unmute" i]');
-        return !!titledBtn;
+        return false;
       },
 
       /**
        * SCREEN_SHARING
-       * When sharing, Zoom shows a "Stop Share" button in the meeting toolbar.
+       * When sharing, Zoom shows a "Stop Share" button in the toolbar.
        */
       screenSharing() {
         return !!(
-          document.querySelector('[aria-label*="Stop Share" i]') ||
-          document.querySelector('button[aria-label*="stop share" i]') ||
-          document.querySelector('[class*="ScreenShareIndicator"]') ||
-          document.querySelector('.sharing-entry-point') // legacy
+          visibleEl('[aria-label*="Stop Share" i]') ||
+          visibleEl('[aria-label*="stop sharing" i]')
         );
       },
 
       /**
        * LOBBY_WAITING
-       * Zoom shows a "Participants" badge or a waiting-room notification.
+       * Zoom shows a waiting room notification when participants are holding.
        */
       lobbyWaiting() {
-        // Waiting room notification banner
         const banner =
-          document.querySelector('[class*="waiting-room"]') ||
-          document.querySelector('[aria-label*="waiting room" i]');
-        if (banner) return true;
-
-        // "N people are waiting" text
-        const bodyText = document.body.innerText || '';
-        if (/\bwaiting room\b/i.test(bodyText) && /\badmit\b/i.test(bodyText)) return true;
-
-        return false;
+          visibleEl('[class*="waiting-room"]') ||
+          visibleEl('[aria-label*="waiting room" i]');
+        return !!banner;
       },
 
       camOff() {
+        const activeBtn = visibleEl('[aria-label="Stop Video"]');
+        if (activeBtn) return false;
         return !!(
-          document.querySelector('[aria-label*="start video" i]') ||
-          document.querySelector('button[aria-label*="turn on video" i]')
+          visibleEl('[aria-label="Start Video"]') ||
+          visibleEl('[aria-label*="turn on video" i]')
         );
       },
     },

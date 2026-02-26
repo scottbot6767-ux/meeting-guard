@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  const POLL_MS = 1000;      // State check interval
-  const SETTLE_MS = 1800;    // How long a state must persist before alerting
+  const POLL_MS = 800;       // State check interval
+  const SETTLE_MS = 1200;    // How long a state must persist before showing alert
   const platform = window.MG_PLATFORM;
   const alertDefs = window.MG_ALERTS;
 
